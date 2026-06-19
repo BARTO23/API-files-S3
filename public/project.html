@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Files S3 — Documentación del Proyecto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,500;0,6..12,600;0,6..12,700;1,6..12,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --font-nunito: 'Nunito Sans', sans-serif;
+      --sky-50: #f0f9ff;
+      --sky-100: #e0f2fe;
+      --sky-400: #38bdf8;
+      --sky-500: #0ea5e9;
+      --sky-600: #0284c7;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --emerald-50: #ecfdf5;
+      --emerald-500: #10b981;
+      --red-50: #fef2f2;
+      --red-500: #ef4444;
+      --amber-50: #fffbeb;
+      --amber-500: #f59e0b;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: var(--font-nunito);
+      background: linear-gradient(to bottom, var(--sky-50), white);
+      color: var(--slate-800);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--slate-200);
+    }
+    nav .container {
+      display: flex; align-items: center; gap: 10px;
+      height: 56px;
+    }
+    nav .logo {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--sky-400), var(--sky-600));
+      display: flex; align-items: center; justify-content: center;
+    }
+    nav .logo svg { width: 14px; height: 14px; stroke: white; stroke-width: 2.5; fill: none; }
+    nav span { font-weight: 700; color: var(--slate-800); font-size: 14px; }
+    nav .tag {
+      margin-left: auto;
+      font-size: 11px; font-weight: 600;
+      color: var(--sky-600); background: var(--sky-100);
+      padding: 3px 10px; border-radius: 20px;
+    }
+
+    header.hero {
+      text-align: center; padding: 56px 0 48px;
+    }
+    header.hero h1 {
+      font-size: 32px; font-weight: 700; color: var(--slate-900);
+      margin-bottom: 8px;
+    }
+    header.hero p {
+      font-size: 15px; color: var(--slate-500);
+      max-width: 600px; margin: 0 auto;
+    }
+
+    section { margin-bottom: 48px; }
+    section h2 {
+      font-size: 22px; font-weight: 700; color: var(--slate-900);
+      margin-bottom: 20px; padding-bottom: 8px;
+      border-bottom: 2px solid var(--sky-100);
+    }
+    section h3 {
+      font-size: 16px; font-weight: 600; color: var(--slate-700);
+      margin: 20px 0 12px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);
+      margin-bottom: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 700px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .diagram-box {
+      background: white;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px; font-weight: 600;
+      padding: 2px 10px; border-radius: 20px;
+      margin-right: 4px;
+    }
+    .badge-sky { background: var(--sky-100); color: var(--sky-600); }
+    .badge-emerald { background: var(--emerald-50); color: var(--emerald-500); }
+    .badge-red { background: var(--red-50); color: var(--red-500); }
+    .badge-amber { background: var(--amber-50); color: var(--amber-500); }
+
+    .tree {
+      padding: 20px 24px;
+      background: #1e293b;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+      font-size: 13.5px;
+      line-height: 2.1;
+      overflow-x: auto;
+    }
+    .tree .row { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .tree .indent { display: inline-flex; align-items: center; min-width: 24px; }
+    .tree .indent-line { display: inline-block; width: 16px; height: 1px; border-top: 1.5px solid #334155; margin-right: 4px; }
+    .tree .indent-pipe { display: inline-block; width: 16px; border-left: 1.5px solid #334155; height: 100%; }
+    .tree .indent-space { display: inline-block; width: 20px; }
+    .tree .icon-folder { color: #f59e0b; flex-shrink: 0; }
+    .tree .icon-file { color: #64748b; flex-shrink: 0; }
+    .tree .icon-ts { color: #38bdf8; flex-shrink: 0; }
+    .tree .icon-css { color: #f472b6; flex-shrink: 0; }
+    .tree .name { color: #e2e8f0; }
+    .tree .highlight-name { color: #38bdf8; font-weight: 600; }
+    .tree .desc {
+      color: #64748b;
+      font-size: 12px;
+      margin-left: 6px;
+      font-family: var(--font-nunito);
+    }
+    .tree .desc::before { content: "— "; color: #475569; }
+
+    table {
+      width: 100%; border-collapse: collapse;
+      font-size: 14px;
+    }
+    th {
+      text-align: left; font-weight: 600;
+      color: var(--slate-600);
+      background: var(--slate-50);
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--slate-200);
+    }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--slate-100);
+      color: var(--slate-700);
+    }
+    tr:hover td { background: var(--sky-50); }
+
+    .flow-steps {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      align-items: center;
+      margin: 16px 0;
+    }
+    .flow-step {
+      background: var(--sky-50);
+      border: 1px solid var(--sky-100);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px; font-weight: 500;
+      color: var(--sky-700);
+    }
+    .flow-arrow {
+      color: var(--slate-300);
+      font-size: 18px;
+    }
+
+    .state-machine {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center;
+      margin: 16px 0;
+    }
+    .state {
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 13px; font-weight: 600;
+      border: 2px solid;
+    }
+    .state-idle { background: var(--slate-50); border-color: var(--slate-300); color: var(--slate-600); }
+    .state-uploading { background: #eff6ff; border-color: var(--sky-400); color: var(--sky-600); }
+    .state-success { background: var(--emerald-50); border-color: var(--emerald-500); color: var(--emerald-500); }
+    .state-error { background: var(--red-50); border-color: var(--red-500); color: var(--red-500); }
+
+    .tech-stack {
+      display: flex; flex-wrap: wrap; gap: 12px;
+    }
+    .tech-item {
+      background: white;
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 12px 18px;
+      text-align: center;
+      min-width: 100px;
+    }
+    .tech-item .name { font-weight: 600; font-size: 14px; color: var(--slate-800); }
+    .tech-item .version { font-size: 12px; color: var(--slate-400); margin-top: 2px; }
+
+    footer {
+      text-align: center;
+      padding: 32px 0;
+      color: var(--slate-400);
+      font-size: 13px;
+      border-top: 1px solid var(--slate-200);
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    </div>
+    <span>API Files S3</span>
+    <span class="tag">Documentación</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <h1>API Files S3</h1>
+    <p>Arquitectura, flujo de datos y estructura del proyecto para la subida de archivos a Amazon S3 mediante Next.js.</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- 1. TECH STACK -->
+  <section>
+    <h2>Stack Tecnológico</h2>
+    <div class="tech-stack">
+      <div class="tech-item"><div class="name">Next.js</div><div class="version">16.2.9</div></div>
+      <div class="tech-item"><div class="name">React</div><div class="version">19.2.7</div></div>
+      <div class="tech-item"><div class="name">TypeScript</div><div class="version">5.9</div></div>
+      <div class="tech-item"><div class="name">Tailwind CSS</div><div class="version">4.3</div></div>
+      <div class="tech-item"><div class="name">AWS SDK</div><div class="version">3.1072</div></div>
+      <div class="tech-item"><div class="name">pnpm</div><div class="version">11.3</div></div>
+    </div>
+  </section>
+
+  <!-- 2. ARCHITECTURE DIAGRAM -->
+  <section>
+    <h2>Arquitectura General</h2>
+    <div class="diagram-box">
+      <pre class="mermaid">
+graph TB
+    subgraph Cliente["Cliente (Navegador)"]
+        UI["page.tsx<br/>Drag & Drop + Upload UI"]
+    end
+
+    subgraph Servidor["Servidor Next.js"]
+        API["api/upload/route.ts<br/>POST /api/upload"]
+        S3Lib["lib/s3.ts<br/>Cliente S3"]
+    end
+
+    subgraph Storage["Almacenamiento"]
+        S3["Amazon S3 / LocalStack<br/>Bucket: documentos"]
+    end
+
+    UI -- "fetch POST FormData" --> API
+    API -- "PutObjectCommand" --> S3Lib
+    S3Lib -- "s3.send()" --> S3
+    S3 -- "Response" --> API
+    API -- "JSON { message }" --> UI
+
+    style UI fill:#e0f2fe,stroke:#0284c7,color:#0f172a
+    style API fill:#f0f9ff,stroke:#38bdf8,color:#0f172a
+    style S3Lib fill:#f0f9ff,stroke:#38bdf8,color:#0f172a
+    style S3 fill:#ecfdf5,stroke:#10b981,color:#0f172a
+      </pre>
+    </div>
+    <p style="margin-top: 8px; font-size: 14px; color: var(--slate-500);">
+      El navegador envía el archivo como <code>FormData</code> al endpoint <code>POST /api/upload</code>.
+      El servidor recibe el archivo, lo convierte a <code>Buffer</code> y lo envía a S3 mediante
+      <code>PutObjectCommand</code>.
+    </p>
+  </section>
+
+  <!-- 3. FLUJO DE DATOS -->
+  <section>
+    <h2>Flujo de Subida (Secuencia)</h2>
+    <div class="diagram-box">
+      <pre class="mermaid">
+sequenceDiagram
+    actor U as Usuario
+    participant UI as page.tsx
+    participant API as api/upload
+    participant S3 as S3 Client
+    participant Bucket as S3 Bucket
+
+    U->>UI: Selecciona / arrastra archivo
+    UI->>UI: setFile(file)
+    U->>UI: Click "Subir a S3"
+    UI->>UI: setStatus("uploading")
+
+    UI->>API: POST /api/upload (FormData)
+    Note over API: file.name, file.type, file.arrayBuffer()
+
+    API->>S3: new PutObjectCommand({<br/>  Bucket, Key, Body, ContentType<br/>})
+    S3->>Bucket: s3.send(command)
+    Bucket-->>S3: 200 OK
+    S3-->>API: Response
+
+    alt Success
+        API-->>UI: { message: "Archivo subido" }
+        UI->>UI: setStatus("success")
+        UI-->>U: Muestra badge verde
+    else Error
+        API-->>UI: { error: "..." }
+        UI->>UI: setStatus("error")
+        UI-->>U: Muestra badge rojo
+    end
+      </pre>
+    </div>
+  </section>
+
+  <!-- 4. COMPONENT TREE -->
+  <section>
+    <h2>Árbol de Componentes</h2>
+    <div class="diagram-box">
+      <pre class="mermaid">
+graph TB
+    Layout["layout.tsx<br/>Nunito Sans font<br/>HTML shell"]
+    Page["page.tsx (use client)<br/>Estado: file, status, message, dragOver"]
+
+    Header["&lt;header&gt;<br/>Logo + branding"]
+    DropZone["Zona Drag & Drop<br/>onDrop / onDragOver / onClick"]
+    FileCard["Card Archivo<br/>Nombre · Tamaño · Quitar"]
+    UploadBtn["Botón Subir<br/>(idle/uploading/success/error)"]
+    Feedback["Mensaje Feedback<br/>success / error"]
+
+    Layout --> Page
+    Page --> Header
+    Page --> DropZone
+    Page --> FileCard
+    Page --> UploadBtn
+    Page --> Feedback
+
+    DropZone -.->|"selecciona"| FileCard
+    FileCard -.->|"upload()"| UploadBtn
+    UploadBtn -.->|"setStatus"| Feedback
+
+    style Layout fill:#f8fafc,stroke:#94a3b8,color:#0f172a
+    style Page fill:#e0f2fe,stroke:#0284c7,color:#0f172a
+    style DropZone fill:#f0f9ff,stroke:#38bdf8,color:#0f172a
+    style FileCard fill:#f0f9ff,stroke:#38bdf8,color:#0f172a
+    style UploadBtn fill:#eff6ff,stroke:#3b82f6,color:#0f172a
+      </pre>
+    </div>
+    <p style="margin-top: 8px; font-size: 14px; color: var(--slate-500);">
+      <code>page.tsx</code> es un componente cliente que maneja todo el estado de la UI.
+      No hay estado global ni librerías externas de estado — todo se maneja con <code>useState</code> y <code>useCallback</code>.
+    </p>
+  </section>
+
+  <!-- 5. STATE MACHINE -->
+  <section>
+    <h2>Máquina de Estados</h2>
+    <div class="diagram-box">
+      <pre class="mermaid">
+stateDiagram-v2
+    [*] --> idle
+    idle --> idle : selectFile / clearFile
+    idle --> uploading : click "Subir a S3"
+    uploading --> success : res.ok
+    uploading --> error : res.error / catch
+    success --> idle : clearFile
+    error --> idle : clearFile
+    error --> uploading : click "Subir a S3"
+      </pre>
+    </div>
+    <div class="state-machine" style="margin-top: 16px;">
+      <span class="state state-idle">Idle</span>
+      <span class="flow-arrow">→</span>
+      <span class="state state-uploading">Uploading</span>
+      <span class="flow-arrow">→</span>
+      <span class="state state-success">Success</span>
+      <span class="state state-error">Error</span>
+    </div>
+  </section>
+
+  <!-- 6. FILE STRUCTURE -->
+  <section>
+    <h2>Estructura de Archivos</h2>
+    <div class="card">
+      <div class="tree">
+        <div class="row">
+          <svg class="icon-folder" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span class="name">src/</span>
+        </div>
+
+        <div class="row">
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-line"></span></span>
+          <svg class="icon-folder" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span class="name">app/</span>
+        </div>
+
+        <div class="row">
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-line"></span></span>
+          <svg class="icon-folder" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span class="name">api/upload/</span>
+        </div>
+
+        <div class="row">
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-line"></span></span>
+          <svg class="icon-ts" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span class="highlight-name">route.ts</span>
+          <span class="desc">Endpoint POST /api/upload</span>
+        </div>
+
+        <div class="row">
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-line"></span></span>
+          <svg class="icon-css" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span class="highlight-name">globals.css</span>
+          <span class="desc">Tailwind + variables de diseño</span>
+        </div>
+
+        <div class="row">
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-line"></span></span>
+          <svg class="icon-ts" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span class="highlight-name">layout.tsx</span>
+          <span class="desc">Layout raíz + Nunito Sans</span>
+        </div>
+
+        <div class="row">
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-line"></span></span>
+          <svg class="icon-ts" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span class="highlight-name">page.tsx</span>
+          <span class="desc">UI principal (use client)</span>
+        </div>
+
+        <div class="row">
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-line"></span></span>
+          <svg class="icon-folder" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span class="name">lib/</span>
+        </div>
+
+        <div class="row">
+          <span class="indent"><span class="indent-pipe"></span></span>
+          <span class="indent"><span class="indent-space"></span></span>
+          <span class="indent"><span class="indent-line"></span></span>
+          <svg class="icon-ts" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span class="highlight-name">s3.ts</span>
+          <span class="desc">Cliente AWS S3 (LocalStack)</span>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-top: 0;">Raíz del proyecto</h3>
+        <table>
+          <tr><th>Archivo</th><th>Función</th></tr>
+          <tr><td>package.json</td><td>Dependencias y scripts</td></tr>
+          <tr><td>tsconfig.json</td><td>Config TypeScript</td></tr>
+          <tr><td>next.config.ts</td><td>Config Next.js</td></tr>
+          <tr><td>postcss.config.mjs</td><td>Plugin Tailwind v4</td></tr>
+          <tr><td>pnpm-workspace.yaml</td><td>Build approvals</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3 style="margin-top: 0;">Cliente S3</h3>
+        <table>
+          <tr><th>Propiedad</th><th>Valor</th></tr>
+          <tr><td>Region</td><td><code>us-east-1</code></td></tr>
+          <tr><td>Endpoint</td><td><code>http://localhost:4566</code></td></tr>
+          <tr><td>Access Key</td><td><code>test</code></td></tr>
+          <tr><td>Secret Key</td><td><code>test</code></td></tr>
+          <tr><td>Bucket</td><td><code>documentos</code></td></tr>
+          <tr><td>forcePathStyle</td><td><code>true</code></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. API DETAILS -->
+  <section>
+    <h2>Endpoint POST /api/upload</h2>
+    <div class="card">
+      <h3 style="margin-top: 0;">Request</h3>
+      <table>
+        <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+        <tr><td><code>file</code></td><td><span class="badge badge-sky">File</span></td><td>Archivo a subir (multipart/form-data)</td></tr>
+      </table>
+
+      <h3>Response</h3>
+      <table>
+        <tr><th>Código</th><th>Cuerpo</th><th>Descripción</th></tr>
+        <tr><td><span class="badge badge-emerald">200</span></td><td><code>{ message: "Archivo subido" }</code></td><td>Subida exitosa</td></tr>
+        <tr><td><span class="badge badge-red">400</span></td><td><code>{ error: "Archivo requerido" }</code></td><td>No se envió archivo</td></tr>
+      </table>
+
+      <h3>Procesamiento interno</h3>
+      <div class="flow-steps">
+        <span class="flow-step">req.formData()</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">file.arrayBuffer()</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">Buffer.from()</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">PutObjectCommand</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">s3.send()</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. DEPLOYMENT -->
+  <section>
+    <h2>Diagrama de Despliegue</h2>
+    <div class="diagram-box">
+      <pre class="mermaid">
+graph LR
+    subgraph Local["Entorno Local"]
+        Browser["Navegador<br/>localhost:3000"]
+        Next["Next.js Dev Server<br/>puerto 3000"]
+        LS["LocalStack<br/>puerto 4566"]
+    end
+
+    subgraph Prod["Producción (futuro)"]
+        PB["Navegador"]
+        Vercel["Vercel / Node Server"]
+        AWS["Amazon S3"]
+    end
+
+    Browser -->|"pnpm dev"| Next
+    Next -->|"s3.send()"| LS
+
+    PB -->|"next start"| Vercel
+    Vercel -->|"s3.send()"| AWS
+
+    style Local fill:#f0f9ff,stroke:#38bdf8,color:#0f172a
+    style Prod fill:#ecfdf5,stroke:#10b981,color:#0f172a
+      </pre>
+    </div>
+  </section>
+
+  <!-- 9. GLOSSARY -->
+  <section>
+    <h2>Glosario de Tecnologías</h2>
+    <div class="card">
+      <table>
+        <tr><th>Tecnología</th><th>Rol en el proyecto</th></tr>
+        <tr>
+          <td><strong>Next.js</strong></td>
+          <td>Framework React con App Router. Provee el servidor web, el sistema de rutas (API incluídas) y el build.</td>
+        </tr>
+        <tr>
+          <td><strong>App Router</strong></td>
+          <td>Sistema de enrutamiento basado en el sistema de archivos. <code>src/app/api/upload/route.ts</code> define la ruta <code>/api/upload</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Server Actions / Route Handlers</strong></td>
+          <td>El endpoint POST en <code>route.ts</code> es un Route Handler de Next.js — corre del lado del servidor, procesa el FormData y se comunica con S3.</td>
+        </tr>
+        <tr>
+          <td><strong>use client</strong></td>
+          <td>Directiva que marca <code>page.tsx</code> como Client Component, permitiendo el uso de hooks (<code>useState</code>, <code>useCallback</code>, <code>useRef</code>) y eventos del DOM.</td>
+        </tr>
+        <tr>
+          <td><strong>@aws-sdk/client-s3</strong></td>
+          <td>SDK oficial de AWS para JavaScript. Proporciona <code>S3Client</code> y <code>PutObjectCommand</code> para interactuar con S3.</td>
+        </tr>
+        <tr>
+          <td><strong>LocalStack</strong></td>
+          <td>Emulador de servicios AWS que corre localmente. Permite desarrollar y probar contra S3 sin necesidad de una cuenta real de AWS.</td>
+        </tr>
+        <tr>
+          <td><strong>Tailwind CSS v4</strong></td>
+          <td>Framework CSS utility-first. Se integra mediante <code>@tailwindcss/postcss</code> y la directiva <code>@import "tailwindcss"</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Nunito Sans</strong></td>
+          <td>Tipografía principal del proyecto. Cargada mediante <code>next/font/google</code> para optimización de rendimiento.</td>
+        </tr>
+        <tr>
+          <td><strong>Mermaid.js</strong></td>
+          <td>Librería de diagramas basada en texto. Todos los diagramas de esta página están escritos en sintaxis Mermaid y renderizados en el navegador.</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  API Files S3 &mdash; Documentado con Mermaid.js
+</footer>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    themeVariables: {
+      fontFamily: '"Nunito Sans", sans-serif',
+      fontSize: '14px',
+      primaryColor: '#e0f2fe',
+      primaryTextColor: '#0f172a',
+      primaryBorderColor: '#38bdf8',
+      lineColor: '#94a3b8',
+      secondaryColor: '#f0f9ff',
+      tertiaryColor: '#f8fafc',
+    },
+    sequence: { showSequenceNumbers: false },
+    flowchart: { htmlLabels: true, curve: 'basis' },
+  });
+</script>
+
+</body>
+</html>
